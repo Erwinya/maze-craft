@@ -116,8 +116,37 @@ std::size_t count_cells(const Maze &maze, Cell cell) {
 }
 
 std::size_t path_length(const Maze &maze) {
+    const std::size_t dots = count_cells(maze, Cell::Path);
+    // Unsolved mazes have no Path cells; do not report a fake length of 2.
+    if (dots == 0) {
+        return 0;
+    }
     // Start and goal are marked separately from Path dots.
-    return count_cells(maze, Cell::Path) + 2;
+    return dots + 2;
+}
+
+MazeAnalysis analyze(const Maze &maze) {
+    MazeAnalysis stats;
+    auto walkable = [](Cell c) {
+        return c == Cell::Passage || c == Cell::Path || c == Cell::Start || c == Cell::Goal;
+    };
+    const int step[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    for (int y = 0; y < maze.height; ++y) {
+        for (int x = 0; x < maze.width; ++x) {
+            if (!walkable(maze.at(x, y))) continue;
+            ++stats.walkable;
+            int neighbors = 0;
+            for (auto &d : step) {
+                int nx = x + d[0];
+                int ny = y + d[1];
+                if (!in_bounds(maze, nx, ny)) continue;
+                if (walkable(maze.at(nx, ny))) ++neighbors;
+            }
+            if (neighbors == 1) ++stats.dead_ends;
+            if (neighbors >= 3) ++stats.junctions;
+        }
+    }
+    return stats;
 }
 
 std::string to_ascii(const Maze &maze) {

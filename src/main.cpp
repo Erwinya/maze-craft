@@ -46,10 +46,14 @@ int main(int argc, char **argv) {
         }
         std::cout << mazecraft::to_ascii(maze);
         if (stats) {
+            const mazecraft::MazeAnalysis analysis = mazecraft::analyze(maze);
             std::cerr << "stats width=" << maze.width
                       << " height=" << maze.height
                       << " seed=" << seed
                       << " passages=" << mazecraft::count_cells(maze, mazecraft::Cell::Passage)
+                      << " walkable=" << analysis.walkable
+                      << " dead_ends=" << analysis.dead_ends
+                      << " junctions=" << analysis.junctions
                       << " solved=" << (solved ? "yes" : "no");
             if (solved) {
                 std::cerr << " path_length=" << mazecraft::path_length(maze);
