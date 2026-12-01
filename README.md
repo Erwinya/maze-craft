@@ -6,7 +6,7 @@ Outputs ASCII and optional SVG.
 
 ## Status
 
-Complete: library, CLI (`--stats`), smoke tests, build scripts (`Makefile`, `build.bat`), and CI.
+Complete: library, CLI (`--stats` with structural metrics), smoke + invariant tests, Windows/Linux build scripts, and CI.
 
 ## Build
 
@@ -20,7 +20,8 @@ Windows (MinGW / LLVM):
 
 ```bat
 build.bat
-build\maze-craft.exe --width 21 --height 11 --seed 7 --svg build\maze.svg
+build.bat test
+build\maze-craft.exe --width 21 --height 11 --seed 7 --stats --svg build\maze.svg
 ```
 
 ## Library
@@ -31,9 +32,11 @@ build\maze-craft.exe --width 21 --height 11 --seed 7 --svg build\maze.svg
 auto maze = mazecraft::generate(31, 15, /*seed=*/7);
 mazecraft::solve_bfs(maze);
 std::cout << mazecraft::to_ascii(maze);
-std::size_t steps = mazecraft::path_length(maze);
+auto analysis = mazecraft::analyze(maze);
+std::size_t steps = mazecraft::path_length(maze); // 0 if unsolved
 ```
 
+`--stats` reports `walkable`, `dead_ends`, `junctions`, and `path_length` (only when solved). `path_length` is `0` until a successful BFS marks Path cells.
 
 ## ASCII legend
 
